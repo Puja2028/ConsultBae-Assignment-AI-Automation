@@ -1,0 +1,135 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "candidate-ingest",
+        "options": {}
+      },
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        48
+      ],
+      "id": "017ea29a-5572-48d6-adca-bc30d5cfd886",
+      "webhookId": "0ff12527-de82-49d2-ae9c-3187a2e52f62"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.Email }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "name": "Check Duplicate Email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        48
+      ],
+      "id": "93e97f4f-0d54-4c0b-8e3c-827bec76053e"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "Duplicate Candidate Found"
+            },
+            {
+              "name": "email",
+              "value": "={{ $('Webhook Trigger').item.json.body.Email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Duplicate Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -64
+      ],
+      "id": "44d793c0-9306-4880-a75e-adebf6a6b00b"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "categorized_skills",
+              "value": "={{ $json.body.Skills.includes('React') ? 'Web Dev' : ($json.body.Skills.includes('SQL') ? 'Data' : 'Automation Heavy') }}"
+            },
+            {
+              "name": "candidate_name",
+              "value": "={{ $('Webhook Trigger').item.json.body['Full Name'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Auto Skill Tagger",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        144
+      ],
+      "id": "3206f8e6-b8fd-4781-a7dc-891ee9e8f0e1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate Email": {
+      "main": [
+        [
+          {
+            "node": "Duplicate Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Auto Skill Tagger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3b9eecda-80f7-4982-9f76-af52fc411c80",
+  "meta": {
+    "instanceId": "e843a15c78e18e08cb8f92fc58a55d7391a6635cae213a8ed2ec6a6ac9485f82"
+  },
+  "nodeGroups": [],
+  "id": "C3Rd1HWHbvD1WqZ1",
+  "tags": []
+}
